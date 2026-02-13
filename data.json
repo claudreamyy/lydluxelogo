@@ -1,0 +1,33 @@
+{
+  "brand_identity": {
+    "client_name": "EcoGreen Digital",
+    "color_palette": [
+      { "name": "Vert Émeraude", "hex": "#2ecc71" },
+      { "name": "Vert Forêt", "hex": "#27ae60" },
+      { "name": "Bleu Nuit", "hex": "#1e293b" },
+      { "name": "Blanc Pur", "hex": "#ffffff" },
+      { "name": "Noir", "hex": "#000000" }
+    ],
+    "logo_variants": [
+      {
+        "name": "Logo Principal",
+        "file_path": "https://placeholder.pics/svg/400/2ecc71/ffffff/LOGO-P",
+        "recommended_bg": "#ffffff"
+      },
+      {
+        "name": "Version Négative (Blanc)",
+        "file_path": "https://placeholder.pics/svg/400/ffffff/2ecc71/LOGO-W",
+        "recommended_bg": "#2ecc71"
+      },
+      {
+        "name": "Version Sombre",
+        "file_path": "https://placeholder.pics/svg/400/000000/ffffff/LOGO-B",
+        "recommended_bg": "#f1f5f9"
+      }
+    ],
+    "typography": [
+      { "family": "Montserrat", "weight": "Bold" },
+      { "family": "Open Sans", "weight": "Regular" }
+    ]
+  }
+}

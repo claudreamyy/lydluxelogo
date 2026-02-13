@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Téléchargement Logo</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f3f4f6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            color: #333;
+        }
+        .container {
+            background: white;
+            padding: 2rem;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+            width: 100%;
+            max-width: 450px;
+            text-align: center;
+        }
+        h1 { margin-top: 0; font-size: 1.5rem; color: #111; margin-bottom: 1.5rem; }
+        
+        /* Zone de prévisualisation */
+        .preview-area {
+            height: 250px;
+            border: 2px dashed #e5e7eb;
+            border-radius: 12px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 2rem;
+            transition: background 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        /* Fonds */
+        .bg-transparent {
+            background-image: linear-gradient(45deg, #f0f0f0 25%, transparent 25%), linear-gradient(-45deg, #f0f0f0 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #f0f0f0 75%), linear-gradient(-45deg, transparent 75%, #f0f0f0 75%);
+            background-size: 20px 20px;
+            background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+        }
+        .bg-white { background-color: #ffffff; border-style: solid; }
+        .bg-black { background-color: #111111; border-color: #333; border-style: solid; }
+
+        .logo-img { max-width: 70%; max-height: 70%; object-fit: contain; transition: 0.3s; }
+
+        /* Contrôles */
+        .control-section { margin-bottom: 1.5rem; text-align: left; }
+        .label { font-size: 0.85rem; font-weight: 600; color: #6b7280; margin-bottom: 0.8rem; display: block; text-transform: uppercase; letter-spacing: 0.5px; }
+        
+        .options-grid { display: flex; gap: 10px; }
+        
+        .btn-option {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #e5e7eb;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+            color: #4b5563;
+        }
+        .btn-option:hover { border-color: #2563eb; color: #2563eb; }
+        .btn-option.active { background: #2563eb; color: white; border-color: #2563eb; box-shadow: 0 4px 6px rgba(37, 99, 235, 0.2); }
+
+        .logo-type-select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            background-color: white;
+            font-size: 0.9rem;
+            color: #4b5563;
+            cursor: pointer;
+        }
+
+        /* Boutons de téléchargement */
+        .download-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 2rem; border-top: 1px solid #f3f4f6; padding-top: 1.5rem; }
+        .btn-download {
+            padding: 12px;
+            border-radius: 8px;
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: transform 0.1s;
+        }
+        .btn-download:active { transform: scale(0.98); }
+        .btn-png { background: #10b981; color: white; }
+        .btn-pdf { background: #ef4444; color: white; }
+
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Mon Logo</h1>
+
+    <!-- Prévisualisation -->
+    <div id="preview-box" class="preview-area bg-transparent">
+        <img id="logo-display" src="" alt="Logo" class="logo-img">
+    </div>
+
+    <!-- Choix Type de Logo -->
+    <div class="control-section">
+        <span class="label">1. Type de Logo</span>
+        <select id="logo-type-selector" class="logo-type-select"></select>
+    </div>
+
+    <!-- Choix Couleur Logo -->
+    <div class="control-section">
+        <span class="label">2. Couleur du Logo</span>
+        <div class="options-grid" id="color-options">
+            <!-- Injecté par JS -->
+        </div>
+    </div>
+
+    <!-- Choix Fond -->
+    <div class="control-section">
+        <span class="label">3. Arrière-plan</span>
+        <div class="options-grid">
+            <button class="btn-option active" onclick="changeBackground('transparent', this)">Transparent</button>
+            <button class="btn-option" onclick="changeBackground('white', this)">Blanc</button>
+            <button class="btn-option" onclick="changeBackground('black', this)">Noir</button>
+        </div>
+    </div>
+
+    <!-- Téléchargement -->
+    <div class="download-grid">
+        <button class="btn-download btn-png" onclick="downloadFile('png')">
+            <span>⬇ PNG</span>
+        </button>
+        <button class="btn-download btn-pdf" onclick="downloadFile('pdf')">
+            <span>⬇ PDF</span>
+        </button>
+    </div>
+</div>
+
+<script>
+    let config = null;
+    let currentLogoType = null;
+    let currentColor = null;
+
+    async function init() {
+        try {
+            // Ajout d'un timestamp (?t=...) pour forcer le navigateur à relire le fichier
+            const response = await fetch('config.json?t=' + Date.now());
+            config = await response.json();
+
+            // Appliquer les paramètres globaux
+            document.querySelector('h1').textContent = config.settings.main_title;
+            document.title = config.settings.page_title;
+
+            // Générer le sélecteur de type de logo
+            const logoSelector = document.getElementById('logo-type-selector');
+            const categories = {};
+
+            // Regrouper les logos par catégorie
+            config.logo_types.forEach((type, index) => {
+                const catName = type.category || "Autres";
+                if (!categories[catName]) categories[catName] = document.createElement('optgroup');
+                categories[catName].label = catName;
+
+                const option = document.createElement('option');
+                option.value = index;
+                option.textContent = type.name;
+                categories[catName].appendChild(option);
+                
+                if (index === 0) currentLogoType = type;
+            });
+            
+            // Ajouter les groupes au sélecteur
+            Object.values(categories).forEach(group => logoSelector.appendChild(group));
+
+            logoSelector.onchange = (event) => selectLogoType(event.target.value);
+
+            // Générer les boutons de couleur
+            const colorContainer = document.getElementById('color-options');
+            config.colors.forEach((color, index) => {
+                const btn = document.createElement('button');
+                btn.className = `btn-option ${index === 0 ? 'active' : ''}`;
+                btn.textContent = color.name;
+                btn.onclick = () => selectColor(color, btn);
+                colorContainer.appendChild(btn);
+                
+                if (index === 0) currentColor = color;
+            });
+
+            updateImage();
+        } catch (error) {
+            console.error("Erreur chargement config:", error);
+            alert("Impossible de charger la configuration. Vérifiez que config.json existe.");
+        }
+    }
+
+    function selectLogoType(typeIndex) {
+        currentLogoType = config.logo_types[typeIndex];
+        updateImage();
+    }
+
+    function selectColor(color, btnElement) {
+        currentColor = color;
+        
+        // Mise à jour UI boutons
+        document.querySelectorAll('#color-options .btn-option').forEach(b => b.classList.remove('active'));
+        btnElement.classList.add('active');
+
+        updateImage();
+    }
+
+    function changeBackground(type, btnElement) {
+        const box = document.getElementById('preview-box');
+        
+        // Reset classes
+        box.classList.remove('bg-transparent', 'bg-white', 'bg-black');
+        box.classList.add(`bg-${type}`);
+
+        // Mise à jour UI boutons
+        btnElement.parentElement.querySelectorAll('.btn-option').forEach(b => b.classList.remove('active'));
+        btnElement.classList.add('active');
+    }
+
+    function updateImage() {
+        if (!config || !currentColor || !currentLogoType) return;
+        const img = document.getElementById('logo-display');
+        
+        if (config.logo_config.use_placeholder) {
+            const hexCode = currentColor.hex.replace('#', '');
+            const typeName = currentLogoType.name.toUpperCase();
+            img.src = config.logo_config.placeholder_url.replace('{HEX}', hexCode).replace('{TYPE}', typeName);
+        } else {
+            // Vérifier si une variante spécifique est définie pour cette couleur
+            if (currentLogoType.variants && currentLogoType.variants[currentColor.key]) {
+                img.src = config.logo_config.base_path + currentLogoType.variants[currentColor.key];
+            } else {
+                // Sinon, utiliser la logique standard (base + suffixe)
+                img.src = `${config.logo_config.base_path}${currentLogoType.base_filename}${currentColor.file_suffix}.png`;
+            }
+        }
+    }
+
+    function downloadFile(format) {
+        const img = document.getElementById('logo-display');
+        if (!img.src) return;
+
+        // Récupérer l'URL de l'image actuellement affichée
+        let fileUrl = img.src;
+        // Extraire le nom du fichier (ex: 1.png)
+        let fileName = fileUrl.substring(fileUrl.lastIndexOf('/') + 1);
+
+        // Si le format PDF est demandé
+        if (format === 'pdf') {
+            fileName = fileName.replace('.png', '.pdf');
+            // On reconstruit l'URL pour pointer vers le fichier .pdf (dans le même dossier)
+            fileUrl = fileUrl.substring(0, fileUrl.lastIndexOf('/') + 1) + fileName;
+        }
+
+        // Déclencher le téléchargement
+        const link = document.createElement('a');
+        link.href = fileUrl;
+        link.download = fileName;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
+
+    // Démarrage
+    window.onload = init;
+</script>
+
+</body>
+</html>

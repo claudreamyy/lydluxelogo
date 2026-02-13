@@ -1,0 +1,52 @@
+{
+  "settings": {
+    "page_title": "Brand Center",
+    "main_title": "Téléchargement des Logos",
+    "primary_color": "#2563eb"
+  },
+  "logo_config": {
+    "base_path": "img/",
+    "use_placeholder": false,
+    "placeholder_url": "https://placeholder.pics/svg/300/{HEX}/transparent/{TYPE}"
+  },
+  "logo_types": [
+    { 
+      "name": "Logo Principal", 
+      "base_filename": "1", 
+      "category": "Identité",
+      "variants": { "original": "1.png", "orange": "2.png", "noir": "3.png" }
+    },
+    { 
+      "name": "Monogramme / Icône", 
+      "base_filename": "4", 
+      "category": "Éléments Graphiques",
+      "variants": { "original": "4.png", "orange": "5.png", "noir": "6.png" }
+    },
+    { 
+      "name": "Réseaux Sociaux / Badge", 
+      "base_filename": "7", 
+      "category": "Digital",
+      "variants": { "original": "7.png", "orange": "8.png", "noir": "9.png" }
+    }
+  ],
+  "colors": [
+    {
+      "name": "Couleur Originale",
+      "key": "original",
+      "hex": "#000000",
+      "file_suffix": ""
+    },
+    {
+      "name": "Orange",
+      "key": "orange",
+      "hex": "#f38f00",
+      "file_suffix": "-orange"
+    },
+    {
+      "name": "Noir",
+      "key": "noir",
+      "hex": "#000000",
+      "file_suffix": "-noir"
+    }
+  ]
+}
